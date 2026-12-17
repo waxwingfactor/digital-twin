@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Digital twin</title>
+<meta name="description" content="A HeyGen digital twin built from a short phone clip.">
+<meta property="og:title" content="Digital twin">
+<meta property="og:description" content="A HeyGen digital twin built from a short phone clip.">
+<meta property="og:image" content="https://waxwingfactor.github.io/digital-twin/media/digital-twin-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --yellow: #FEF198; --blue: #0048F0; --navy: #0E1E40; --g: 16px; --c: 54px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--yellow); color: var(--navy); font: 400 15px/1.5 Inter, system-ui, sans-serif; }
+  main { width: min(1160px, 100% - 32px); margin: 0 auto; padding: clamp(36px, 7vh, 72px) 0 clamp(48px, 8vh, 80px); }
+
+  header { text-align: center; margin-bottom: clamp(28px, 5vh, 48px); }
+  h1 { font-family: "Archivo Black", Impact, sans-serif; font-weight: 400; text-transform: uppercase; color: var(--blue);
+       margin: 0; letter-spacing: .01em; font-size: clamp(40px, 7vw, 76px); line-height: .95; }
+  .sub { margin: 14px auto 0; font-size: 16px; opacity: .8; max-width: 620px; }
+
+  /* Every frame has its video's exact aspect ratio, so object-fit: contain never letterboxes. */
+  .tile { margin: 0; min-width: 0; }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--navy); border-radius: 14px; overflow: hidden;
+           box-shadow: 0 16px 36px rgba(14, 30, 64, .2); }
+  .frame video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  video:fullscreen, video:-webkit-full-screen { object-fit: contain; width: 100%; height: 100%; max-width: none; border-radius: 0; }
+
+  .tile figcaption { min-height: var(--c); padding: 10px 2px 0; }
+  .tile figcaption b, .tile figcaption span { display: block; }
+  .tile figcaption b { font-weight: 600; font-size: 15px; line-height: 21px; }
+  .tile figcaption span { font-size: 13px; line-height: 19px; opacity: .72; }
+
+  /* The whole frame is the play button; the visible icon sits in a corner, clear of the face. */
+  .play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: pointer; transition: background .15s; }
+  .play::before { content: ""; position: absolute; left: 14px; bottom: 14px; width: 50px; height: 50px; border-radius: 50%;
+                  background: var(--yellow); box-shadow: 0 4px 16px rgba(0, 0, 0, .35); transition: transform .15s; }
+  .play::after { content: ""; position: absolute; left: 33px; bottom: 30px; border-style: solid; border-width: 9px 0 9px 15px;
+                 border-color: transparent transparent transparent var(--blue); }
+  .play:hover { background: rgba(14, 30, 64, .12); }
+  .play:hover::before, .play:focus-visible::before { transform: scale(1.1); }
+  .play:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; border-radius: 14px; }
+  .tile.started .play { display: none; }
+
+  /* Twin large, source clip smaller beside it. */
+  .layout { display: flex; gap: var(--g); align-items: flex-start; }
+  .layout > .main { flex: 2 1 0; }
+  .layout > .side { flex: 1 1 0; }
+
+  @media (max-width: 720px) {
+    .layout { flex-direction: column; }
+    .layout > .tile { width: 100%; flex: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Digital twin</h1>
+    <p class="sub">Made in HeyGen from a short phone clip. The twin reads a typed script in my cloned voice.</p>
+  </header>
+
+  <section class="layout">
+    <figure class="tile main">
+      <div class="frame"><video playsinline controls preload="none" poster="media/digital-twin-poster.jpg"><source src="media/digital-twin.mp4" type="video/mp4"></video></div>
+      <figcaption><b>The digital twin</b><span>Typed script, cloned voice · 42 s</span></figcaption>
+    </figure>
+    <figure class="tile side">
+      <div class="frame"><video playsinline controls preload="none" poster="media/source-clip-poster.jpg"><source src="media/source-clip.mp4" type="video/mp4"></video></div>
+      <figcaption><b>What it was made from</b><span>Phone clip at home, real voice · 19 s excerpt</span></figcaption>
+    </figure>
+  </section>
+</main>
+
+<script>
+  // Clean posters until a video is started: hide native controls, add one play button per tile.
+  const videos = [...document.querySelectorAll('.tile video')];
+  for (const v of videos) {
+    const tile = v.closest('.tile');
+    v.controls = false;
+    const btn = document.createElement('button');
+    btn.className = 'play';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Play ' + tile.querySelector('figcaption b').textContent);
+    btn.addEventListener('click', () => { v.controls = true; v.play(); });
+    v.parentElement.append(btn);
+    v.addEventListener('play', () => {
+      tile.classList.add('started');
+      v.controls = true;
+      for (const o of videos) if (o !== v && !o.paused) o.pause();   // one video at a time
+    });
+  }
+</script>
+</body>
+</html>
